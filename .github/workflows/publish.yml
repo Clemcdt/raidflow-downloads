@@ -1,0 +1,58 @@
+name: Publish signed RaidFlow downloads
+on:
+  push:
+    paths: ['.release/manifest.json']
+permissions:
+  contents: write
+concurrency:
+  group: raidflow-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble and verify release files
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib,re
+          root=pathlib.Path('.release');manifest=json.loads((root/'manifest.json').read_text())
+          version=manifest['version'];assert re.fullmatch(r'\d{1,5}\.\d{1,5}\.\d{1,5}',version)
+          allowed={f'RaidFlow-Installation-{version}.exe',f'app-{version}.asar','raidflow-update.json'}
+          assert set(manifest['files'])==allowed
+          out=pathlib.Path('publish');out.mkdir()
+          for name,item in manifest['files'].items():
+              target=out/name;digest=hashlib.sha256();size=0
+              with target.open('wb') as dst:
+                  for part in item['parts']:
+                      assert re.fullmatch(r'parts/[A-Za-z0-9_.-]+',part)
+                      data=(root/part).read_bytes();dst.write(data);digest.update(data);size+=len(data)
+              assert size==item['size'] and digest.hexdigest()==item['sha256'],name
+          signed=json.loads((out/'raidflow-update.json').read_text());release=json.loads(signed['payload'])
+          assert release['version']==version and release['asset']==f'/updates/app-{version}.asar'
+          archive=manifest['files'][f'app-{version}.asar']
+          assert release['size']==archive['size'] and release['sha256']==archive['sha256']
+          pathlib.Path('release-version').write_text(version)
+          PY
+          node - <<'JS'
+          const fs=require('fs'),crypto=require('crypto');
+          const envelope=JSON.parse(fs.readFileSync('publish/raidflow-update.json'));
+          const key=crypto.createPublicKey({key:Buffer.from('MCowBQYDK2VwAyEATVV6r6Sd3r6/hTBhuDUF/WCNYIRuv7rCnHu8IY21c/k=','base64'),format:'der',type:'spki'});
+          if(!crypto.verify(null,Buffer.from(envelope.payload),key,Buffer.from(envelope.signature,'base64')))throw Error('Invalid release signature');
+          JS
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat release-version)
+          tag="v$version"
+          if gh release view "$tag" --json isDraft --jq .isDraft > existing-draft; then
+            if [ "$(cat existing-draft)" != true ]; then
+              echo 'Release is already published; leaving its assets unchanged.'
+              exit 0
+            fi
+            gh release upload "$tag" publish/* --clobber
+          else
+            gh release create "$tag" publish/* --draft --target "$GITHUB_SHA" --title "RaidFlow $version" --notes 'Mises à jour automatiques via GitHub, sans compte ChatGPT, GitHub ou Discord. Fichiers vérifiés par signature ; sauvegardes conservées. Sources de développement privées.'
+          fi
+          gh release edit "$tag" --draft=false --latest
