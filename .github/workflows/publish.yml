@@ -56,3 +56,10 @@ jobs:
             gh release create "$tag" publish/* --draft --target "$GITHUB_SHA" --title "RaidFlow $version" --notes 'Mises à jour automatiques via GitHub, sans compte ChatGPT, GitHub ou Discord. Fichiers vérifiés par signature ; sauvegardes conservées. Sources de développement privées.'
           fi
           gh release edit "$tag" --draft=false --latest
+      - name: Keep the repository limited to download metadata
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm -r .release
+          git commit -m 'Remove temporary binary transfer parts [skip ci]'
+          git push
