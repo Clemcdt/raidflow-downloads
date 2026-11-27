@@ -1,0 +1,11 @@
+{
+  "version": "2.0.45",
+  "bundle": {
+    "name": "distribution-2.0.45.zip",
+    "size": 4417167,
+    "sha256": "274e9e962048170837d58e1c31795134307e28d8832cdeb635e17497ea609206",
+    "parts": [
+      "parts/distribution.0000.bin"
+    ]
+  }
+}
