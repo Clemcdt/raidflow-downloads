@@ -1,0 +1,63 @@
+name: Validate native RaidFlow on Windows
+on:
+  push:
+    branches: [native-preview-validation]
+    paths: ['.native-smoke/**', '.github/workflows/native-smoke.yml']
+permissions:
+  contents: write
+jobs:
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Reconstruct verified compiled test package
+        shell: pwsh
+        run: |
+          $manifest = Get-Content .native-smoke/manifest.json | ConvertFrom-Json
+          $output = [IO.File]::OpenWrite("$pwd/native-smoke.zip")
+          foreach ($part in $manifest.parts) { $data = [IO.File]::ReadAllBytes("$pwd/.native-smoke/$part"); $output.Write($data,0,$data.Length) }
+          $output.Dispose()
+          if ((Get-FileHash native-smoke.zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne $manifest.sha256) { throw 'Test archive hash mismatch' }
+          Expand-Archive native-smoke.zip -DestinationPath native-app
+      - name: Build standalone native host
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force native-host | Out-Null
+          @'
+          <Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWindowsForms>true</UseWindowsForms><AssemblyName>RaidFlow.NativeHost</AssemblyName><Version>3.0.0</Version><Product>RaidFlow Native</Product><PublishSingleFile>true</PublishSingleFile><SelfContained>true</SelfContained><IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract><ApplicationIcon>../.native-smoke/windows.ico</ApplicationIcon><DebugType>none</DebugType></PropertyGroup><ItemGroup><Reference Include="RaidFlow"><HintPath>../native-app/RaidFlow.dll</HintPath><Private>true</Private></Reference></ItemGroup></Project>
+          '@ | Set-Content native-host/NativeHost.csproj
+          @'
+          using System;using System.Reflection;
+          internal static class NativeEntry { [STAThread] static void Main(string[] args) { typeof(RaidFlow.Store).Assembly.GetType("RaidFlow.Program",true).GetMethod("Main",BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,new object[]{args}); } }
+          '@ | Set-Content native-host/Program.cs
+          dotnet publish native-host/NativeHost.csproj -c Release -r win-x64 --self-contained true -o native-publish
+          if ($LASTEXITCODE -ne 0) { throw 'Native host build failed' }
+      - name: Run native interface and overlay checks
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force native-results | Out-Null
+          $exe = "$pwd/native-publish/RaidFlow.NativeHost.exe"
+          $process = Start-Process -FilePath $exe -ArgumentList @('--self-test',"$pwd/native-results") -PassThru -Wait
+          if ($process.ExitCode -ne 0) { Get-Content native-results/native-error.txt; throw 'Native Windows validation failed' }
+          Get-Content native-results/native-test.json
+      - name: Publish native preview separately from the stable update channel
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $name = 'RaidFlow-Native-Installation-3.0.0-preview.1.exe'
+          Copy-Item native-publish/RaidFlow.NativeHost.exe $name
+          $hash = (Get-FileHash $name -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $name" | Set-Content -Encoding utf8 SHA256SUMS-native.txt
+          $tag = 'v3.0.0-native-preview.1'
+          gh release create $tag $name SHA256SUMS-native.txt --prerelease --latest=false --target "$env:GITHUB_SHA" --title 'RaidFlow Native 3.0.0 · version de test' --notes 'Version Windows native autonome : interface, timers, alertes, overlay et suivi des menus dans un seul processus RaidFlow. Sans Electron, WebView, PowerShell ou GameVisibility séparé. Import JSON et récupération Discord. Version de test distincte de la mise à jour stable 2.x ; validation en jeu à effectuer.'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raidflow-native-validation
+          path: native-results/
+          retention-days: 14
