@@ -1,0 +1,51 @@
+name: Restore official RaidFlow and build integrated Windows module
+on:
+  push:
+    branches: [native-preview-validation]
+    paths: ['.official-windows/**', '.github/workflows/official-maintenance.yml']
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retire native distribution and restore official latest
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          foreach ($tag in @('v3.0.2','v3.0.1','v3.0.0','v3.0.0-native-preview.1')) {
+            gh release view $tag --json tagName 2>$null
+            if ($LASTEXITCODE -eq 0) { gh release delete $tag --yes --cleanup-tag; if ($LASTEXITCODE -ne 0) { throw 'Cannot retire native release' } }
+          }
+          gh release edit v2.0.75 --latest
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot restore official release' }
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Compile in-process Windows API module
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force headers | Out-Null
+          foreach ($name in @('node_api.h','node_api_types.h','js_native_api.h','js_native_api_types.h')) {
+            curl.exe -fL --retry 3 "https://raw.githubusercontent.com/nodejs/node/v24.11.1/src/$name" -o "headers/$name"
+            if ($LASTEXITCODE -ne 0) { throw 'Missing Node API header' }
+          }
+          cl /nologo /LD /O2 /std:c++17 /EHsc /MT /I headers .official-windows/windows-addon.cc user32.lib gdi32.lib dwmapi.lib /link /OUT:raidflow-windows.node
+          if ($LASTEXITCODE -ne 0) { throw 'Module compilation failed' }
+      - name: Validate module in the pinned Electron engine
+        shell: pwsh
+        run: |
+          curl.exe -fL --retry 3 https://github.com/electron/electron/releases/download/v45.4.1/electron-v45.4.1-win32-x64.zip -o electron.zip
+          if ((Get-FileHash electron.zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne '2ba6223afa9121f42831fefe92c434334907540165294fc56697449d12e7cfe9') { throw 'Electron hash mismatch' }
+          Expand-Archive electron.zip -DestinationPath electron
+          $env:ELECTRON_RUN_AS_NODE='1'
+          & electron/electron.exe -e "const a=require('./raidflow-windows.node');if(!a.selfTest()||!['other','game','companion','overlay'].includes(a.foreground('0','0'))||typeof a.menuAllowed()!=='boolean'||!a.glassOff('0'))throw Error('Windows module check failed');console.log('PASS: integrated Windows API, classification and no helper process.');"
+          if ($LASTEXITCODE -ne 0) { throw 'Electron module check failed' }
+          Get-FileHash raidflow-windows.node -Algorithm SHA256 | Format-List
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raidflow-windows-module
+          path: raidflow-windows.node
+          retention-days: 14
