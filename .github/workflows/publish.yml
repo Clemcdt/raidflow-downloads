@@ -49,7 +49,7 @@ jobs:
           else
             gh release create "$tag" publish/* --draft --target "$GITHUB_SHA" --title "RaidFlow $version" --notes 'Mises à jour automatiques via GitHub, sans compte ChatGPT, GitHub ou Discord. Fichiers vérifiés par signature ; sauvegardes conservées. Sources de développement privées.'
           fi
-          gh release edit "$tag" --draft=false --latest
+          gh release edit "$tag" --draft=false --latest=false
       - name: Keep the repository limited to download metadata
         run: |
           git config user.name 'github-actions[bot]'
