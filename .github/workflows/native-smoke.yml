@@ -35,7 +35,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force native-host | Out-Null
           @'
-          <Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWindowsForms>true</UseWindowsForms><AssemblyName>RaidFlow.NativeHost</AssemblyName><Version>3.0.1</Version><Product>RaidFlow Native</Product><PublishSingleFile>true</PublishSingleFile><SelfContained>true</SelfContained><IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract><ApplicationIcon>../.native-smoke/windows.ico</ApplicationIcon><DebugType>none</DebugType></PropertyGroup><ItemGroup><Reference Include="RaidFlow"><HintPath>../native-app/RaidFlow.dll</HintPath><Private>true</Private></Reference></ItemGroup></Project>
+          <Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWindowsForms>true</UseWindowsForms><AssemblyName>RaidFlow.NativeHost</AssemblyName><Version>3.0.2</Version><Product>RaidFlow Native</Product><PublishSingleFile>true</PublishSingleFile><SelfContained>true</SelfContained><IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract><ApplicationIcon>../.native-smoke/windows.ico</ApplicationIcon><DebugType>none</DebugType></PropertyGroup><ItemGroup><Reference Include="RaidFlow"><HintPath>../native-app/RaidFlow.dll</HintPath><Private>true</Private></Reference></ItemGroup></Project>
           '@ | Set-Content native-host/NativeHost.csproj
           @'
           using System;using System.Reflection;
@@ -51,26 +51,26 @@ jobs:
           $process = Start-Process -FilePath $exe -ArgumentList @('--self-test',"$pwd/native-results") -PassThru -Wait
           if ($process.ExitCode -ne 0) { Get-Content native-results/native-error.txt; throw 'Native Windows validation failed' }
           Get-Content native-results/native-test.json
-      - name: Publish RaidFlow 3.0.1 as the latest release
+      - name: Publish RaidFlow 3.0.2 as the latest release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $name = 'RaidFlow-Installation-3.0.1.exe'
+          $name = 'RaidFlow-Installation-3.0.2.exe'
           Copy-Item native-publish/RaidFlow.NativeHost.exe $name
           $hash = (Get-FileHash $name -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $name" | Set-Content -Encoding utf8 SHA256SUMS-native.txt
-          $tag = 'v3.0.1'
+          $tag = 'v3.0.2'
           curl.exe -fL --retry 3 'https://github.com/Clemcdt/raidflow-downloads/releases/download/v2.0.75/raidflow-update.json' -o raidflow-update.json
           if ($LASTEXITCODE -ne 0) { throw 'Legacy update compatibility manifest unavailable' }
           node -e "const fs=require('fs'),crypto=require('crypto');const e=JSON.parse(fs.readFileSync('raidflow-update.json'));const k=crypto.createPublicKey({key:Buffer.from('MCowBQYDK2VwAyEATVV6r6Sd3r6/hTBhuDUF/WCNYIRuv7rCnHu8IY21c/k=','base64'),format:'der',type:'spki'});if(!crypto.verify(null,Buffer.from(e.payload),k,Buffer.from(e.signature,'base64'))||JSON.parse(e.payload).version!=='2.0.75')throw Error('Legacy signature mismatch');"
           if ($LASTEXITCODE -ne 0) { throw 'Legacy manifest validation failed' }
-          gh release create $tag $name SHA256SUMS-native.txt raidflow-update.json --latest --target "$env:GITHUB_SHA" --title 'RaidFlow 3.0.1' --notes-file .native-smoke/notes.md
+          gh release create $tag $name SHA256SUMS-native.txt raidflow-update.json --latest --target "$env:GITHUB_SHA" --title 'RaidFlow 3.0.2' --notes-file .native-smoke/notes.md
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: raidflow-native-validation
           path: |
             native-results/
-            RaidFlow-Installation-3.0.1.exe
+            RaidFlow-Installation-3.0.2.exe
           retention-days: 14

@@ -1,1 +1,2 @@
 Options des timers affichées directement sur chaque carte : améliorations, niveau, cargaison, durée personnalisée, boucle, duplication et suppression. Cliquer sur le nom ouvre le renommage. Le renommage conserve le temps restant. Réglages appliqués et sauvegardés immédiatement. Application Windows native, un seul processus RaidFlow.
+Les cartes s’adaptent à la largeur de la fenêtre afin de conserver le compte à rebours visible.
