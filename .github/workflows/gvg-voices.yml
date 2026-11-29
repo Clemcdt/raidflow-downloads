@@ -1,7 +1,7 @@
 name: GvG voice scheduler
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '2-59/5 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -22,13 +22,16 @@ jobs:
         shell: bash
         run: |
           python3 - <<'PY'
-          import time,subprocess
+          import time,subprocess,json
           # Warm dispatcher: the server owns the due time, capacity and leases.
           end=time.monotonic()+840
           while time.monotonic()<end:
               try:
                   result=subprocess.run(['curl','-fsS','--max-time','25','-X','POST','https://raidflow-mobile.cdt-clem.chatgpt.site/api/clan/dispatch'],capture_output=True,timeout=30)
                   if result.returncode: print('Dispatch temporarily unavailable.',flush=True)
+                  else:
+                      data=json.loads(result.stdout)
+                      if data.get('checked') or data.get('failed'): print(json.dumps(data),flush=True)
               except subprocess.TimeoutExpired: print('Dispatch retries on next tick.',flush=True)
               time.sleep(20)
           PY
