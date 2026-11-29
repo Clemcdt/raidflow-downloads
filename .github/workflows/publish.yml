@@ -47,7 +47,7 @@ jobs:
             fi
             gh release upload "$tag" publish/* --clobber
           else
-            gh release create "$tag" publish/* --draft --target "$GITHUB_SHA" --title "RaidFlow $version" --notes 'Version officielle : espace Clan, annonces Discord, rôle à mentionner, cartes GvG en image, groupe GvG sur l’overlay pour les inscrits, vocaux programmés dix minutes avant et troc de Lenny. Chargement prioritaire de l’espace clan. PowerShell et programmes auxiliaires remplacés par un module Windows intégré ; Electron conserve ses processus internes.'
+            gh release create "$tag" publish/* --draft --target "$GITHUB_SHA" --title "RaidFlow $version" --notes-file .release/notes.md
           fi
           gh release edit "$tag" --draft=false --latest
       - name: Keep the repository limited to download metadata
