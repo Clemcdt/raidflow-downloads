@@ -14,15 +14,22 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Reconstruct verified compiled test package
         shell: pwsh
         run: |
           $manifest = Get-Content .native-smoke/manifest.json | ConvertFrom-Json
-          $output = [IO.File]::OpenWrite("$pwd/native-smoke.zip")
+          $output = [IO.File]::OpenWrite("$pwd/native-base.zip")
           foreach ($part in $manifest.parts) { $data = [IO.File]::ReadAllBytes("$pwd/.native-smoke/$part"); $output.Write($data,0,$data.Length) }
           $output.Dispose()
-          if ((Get-FileHash native-smoke.zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne $manifest.sha256) { throw 'Test archive hash mismatch' }
-          Expand-Archive native-smoke.zip -DestinationPath native-app
+          if ((Get-FileHash native-base.zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne $manifest.baseSha256) { throw 'Test archive hash mismatch' }
+          Expand-Archive native-base.zip -DestinationPath native-app
+          python -m pip install bsdiff4==1.2.6
+          python -c "import bsdiff4; bsdiff4.file_patch('native-app/RaidFlow.dll','native-app/RaidFlow.next.dll','.native-smoke/delta.bin')"
+          Move-Item native-app/RaidFlow.next.dll native-app/RaidFlow.dll -Force
+          if ((Get-FileHash native-app/RaidFlow.dll -Algorithm SHA256).Hash.ToLowerInvariant() -ne $manifest.dllSha256) { throw 'Native correction hash mismatch' }
       - name: Build standalone native host
         shell: pwsh
         run: |
