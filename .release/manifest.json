@@ -1,1 +1,11 @@
-{"version":"2.0.96","bundle":{"name":"distribution-2.0.96.zip","size":645707,"sha256":"516ce1cb236505c75ebf94bbdde3cc21cbed0c7354f6331779afd1c8679835a4","parts":["parts/distribution.0000.bin"]}}
+{
+  "version": "2.0.96",
+  "bundle": {
+    "name": "distribution-2.0.96.zip",
+    "size": 645707,
+    "sha256": "516ce1cb236505c75ebf94bbdde3cc21cbed0c7354f6331779afd1c8679835a4",
+    "parts": [
+      "parts/distribution.0000.bin"
+    ]
+  }
+}
