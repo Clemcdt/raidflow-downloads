@@ -1,0 +1,11 @@
+{
+  "version": "2.1.10",
+  "bundle": {
+    "name": "distribution-2.1.10.zip",
+    "size": 658861,
+    "sha256": "4f0e16302bf6fb38bac4eced99a577cd30cdb8866646aa59b7d6ad1d92741605",
+    "parts": [
+      "parts/distribution.0000.bin"
+    ]
+  }
+}
