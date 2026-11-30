@@ -1,0 +1,11 @@
+{
+  "version": "2.0.97",
+  "bundle": {
+    "name": "distribution-2.0.97.zip",
+    "size": 645738,
+    "sha256": "2883c4603e5d0d01268facde78de127176fb059c180c40a49b0923d3f12859fc",
+    "parts": [
+      "parts/distribution.0000.bin"
+    ]
+  }
+}
