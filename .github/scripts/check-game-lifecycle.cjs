@@ -17,7 +17,7 @@ fs.mkdirSync(userData,{recursive:true});fs.mkdirSync(appData,{recursive:true});c
   $names=@('bag','equipment')
   if($kind -eq 'vehicle'){$names+= 'vehicle-cargo'}
   if($kind -eq 'vehicle-cargo-active'){$names+= 'vehicle-trunk'}
-  if($kind -ne 'personal'){$graphics.DrawString('VEHICLE STORAGE',[Drawing.SystemFonts]::DefaultFont,[Drawing.Brushes]::White,620,140)}
+  if($kind -ne 'personal'){$font=[Drawing.Font]::new('Arial',20,[Drawing.FontStyle]::Bold,[Drawing.GraphicsUnit]::Pixel);try{$graphics.DrawString('OTHER STORAGE',$font,[Drawing.Brushes]::White,620,140)}finally{$font.Dispose()}}
   foreach($t in $templates){if($names -notcontains $t.name){continue};$scale=1884.0/$t.referenceWidth
    for($y=0;$y -lt $t.rows.Count;$y++){for($x=0;$x -lt $t.rows[$y].Length;$x++){if($t.rows[$y][$x] -eq '1'){
     $left=[single](($t.x+$x*$t.width/[double]$t.rows[$y].Length)*$scale)
