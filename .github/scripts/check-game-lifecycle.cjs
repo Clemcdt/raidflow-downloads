@@ -5,7 +5,7 @@ const source=path.resolve(process.argv[2]||path.join(__dirname,'../desktop')),mo
 fs.mkdirSync(userData,{recursive:true});fs.mkdirSync(appData,{recursive:true});const {setup,encode}=require(modulePath),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
  const result=execFileSync(powershell,['-NoProfile','-NonInteractive','-EncodedCommand',encode(`& ([scriptblock]::Create([IO.File]::ReadAllText('${script.replace(/'/g,"''")}'))) -SelfTest`)],{encoding:'utf8',timeout:15000});assert.match(result,/PASS:/);console.log(result.trim());
- const menuScript=path.join(source,'menu-screen.ps1');const menuResult=execFileSync(powershell,['-NoProfile','-NonInteractive','-EncodedCommand',encode(`& ([scriptblock]::Create([IO.File]::ReadAllText('${menuScript.replace(/'/g,"''")}'))) -Root '${source.replace(/'/g,"''")}' -SelfTest`)],{encoding:'utf8',timeout:45000});assert.match(menuResult,/PASS:/);console.log(menuResult.trim());
+ const fixture=path.resolve(__dirname,'../fixtures/market-title.png');assert(fs.existsSync(fixture),'Real shifted-title fixture is required');const menuScript=path.join(source,'menu-screen.ps1');const menuResult=execFileSync(powershell,['-NoProfile','-NonInteractive','-EncodedCommand',encode(`& ([scriptblock]::Create([IO.File]::ReadAllText('${menuScript.replace(/'/g,"''")}'))) -Root '${source.replace(/'/g,"''")}' -SelfTest -FixturePath '${fixture.replace(/'/g,"''")}'`)],{encoding:'utf8',timeout:45000});assert.match(menuResult,/PASS:/);console.log(menuResult.trim());
  let quits=0;const c=setup({app:{getPath:name=>name==='userData'?userData:appData},enabled:true,onQuit:()=>quits++});
  try{
   const status=await c.set(true);assert.equal(status.ready,true,status.error);assert.equal(status.enabled,true);
