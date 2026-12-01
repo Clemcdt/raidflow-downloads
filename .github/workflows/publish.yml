@@ -9,12 +9,16 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - name: Assemble and verify release files
         run: |
-          python3 - <<'PYTHON'
+          python - <<'PYTHON'
           import hashlib,json,pathlib,re
           root=pathlib.Path('.release');manifest=json.loads((root/'manifest.json').read_text())
           version=manifest['version'];assert re.fullmatch(r'\d{1,5}\.\d{1,5}\.\d{1,5}',version)
@@ -27,13 +31,38 @@ jobs:
           assert size==item['size'] and digest.hexdigest()==item['sha256']
           pathlib.Path('release-version').write_text(version)
           PYTHON
-          python3 .github/scripts/assemble.py distribution.zip publish
+          python .github/scripts/assemble.py distribution.zip publish
           node - <<'JS'
           const fs=require('fs'),crypto=require('crypto');
           const envelope=JSON.parse(fs.readFileSync('publish/raidflow-update.json'));
           const key=crypto.createPublicKey({key:Buffer.from('MCowBQYDK2VwAyEATVV6r6Sd3r6/hTBhuDUF/WCNYIRuv7rCnHu8IY21c/k=','base64'),format:'der',type:'spki'});
           if(!crypto.verify(null,Buffer.from(envelope.payload),key,Buffer.from(envelope.signature,'base64')))throw Error('Invalid release signature');
           JS
+      - name: Verify native installer on Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (Get-Content release-version).Trim()
+          $installer = (Resolve-Path "publish/RaidFlow-Installation-$version.exe").Path
+          New-Item -ItemType Directory -Force checks | Out-Null
+          $report = Join-Path (Get-Location) 'checks/self-test.txt'
+          $p = Start-Process $installer -ArgumentList @('--self-test', $report) -Wait -PassThru -RedirectStandardError (Join-Path (Get-Location) 'checks/installer-stderr.txt')
+          if ($p.ExitCode -ne 0 -or !(Test-Path $report)) { throw 'Installer path checks failed' }
+          Get-Content $report
+          $p = Start-Process $installer -ArgumentList '--validate-payload' -Wait -PassThru -RedirectStandardError (Join-Path (Get-Location) 'checks/installer-stderr.txt')
+          if ($p.ExitCode -ne 0) { throw 'Installer payload validation failed' }
+          foreach ($stage in @('configuration','progress','complete')) {
+            $png = Join-Path (Get-Location) "checks/$stage.png"
+            $p = Start-Process $installer -ArgumentList @('--render-preview', $png, $stage) -Wait -PassThru -RedirectStandardError (Join-Path (Get-Location) 'checks/installer-stderr.txt')
+            if ($p.ExitCode -ne 0 -or !(Test-Path $png)) { throw "Installer render failed: $stage" }
+          }
+      - name: Keep installer visual checks
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-ui-checks
+          path: checks/
+          retention-days: 7
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
