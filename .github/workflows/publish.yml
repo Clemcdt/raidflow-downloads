@@ -65,7 +65,7 @@ jobs:
           base=8+struct.unpack_from('<I',app,4)[0]
           header=json.loads(app[16:16+struct.unpack_from('<I',app,12)[0]])
           root=pathlib.Path('checks/lifecycle');root.mkdir(parents=True,exist_ok=True)
-          for name in ['game-lifecycle.js','rob-run-watch.ps1']:
+          for name in ['game-lifecycle.js','rob-run-watch.ps1','menu-screen.cs','menu-screen.ps1','menu-screen-templates.json']:
               entry=header['files'][name];offset=base+int(entry['offset'])
               (root/name).write_bytes(app[offset:offset+entry['size']])
           PYTHON
