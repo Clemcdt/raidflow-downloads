@@ -1,0 +1,27 @@
+{
+  "version": "2.1.66",
+  "bundle": {
+    "name": "distribution-2.1.66.zip",
+    "size": 1110769,
+    "sha256": "d99a2649d6ca6a00913c769e6d88f37900b1e7e150a5b12df3811e709cefdf81",
+    "parts": [
+      "parts/part-000.bin",
+      "parts/part-001.bin",
+      "parts/part-002.bin",
+      "parts/part-003.bin",
+      "parts/part-004.bin",
+      "parts/part-005.bin",
+      "parts/part-006.bin",
+      "parts/part-007.bin",
+      "parts/part-008.bin",
+      "parts/part-009.bin",
+      "parts/part-010.bin",
+      "parts/part-011.bin",
+      "parts/part-012.bin",
+      "parts/part-013.bin",
+      "parts/part-014.bin",
+      "parts/part-015.bin",
+      "parts/part-016.bin"
+    ]
+  }
+}
