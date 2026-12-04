@@ -15,3 +15,7 @@ Depuis la version 2.1.64, capture locale pour le masquage des menus, démarrage 
 Ce dépôt contient les versions compilées, leurs métadonnées signées et la publication. Les sources de développement restent privées. La synchronisation PC/téléphone utilise son service séparé.
 
 La signature Ed25519 des mises à jour ne remplace pas une signature Windows Authenticode, actuellement absente. RaidFlow n’est ni affilié ni approuvé par Kefir ou ROB RUN ; aucune compatibilité antitriche ou absence de sanction n’est garantie.
+
+## Supprimer un compte et conserver les données
+
+Depuis 2.1.65, le joueur peut supprimer son compte dans les paramètres, avec confirmation explicite et choix d’effacer les timers et sauvegardes locales de l’appareil. Les comptes inactifs suivent une durée de 12 mois et une maintenance quotidienne planifiée. Les exceptions protégeant les clans partagés et les durées techniques sont détaillées dans [DONNEES-2.1.65.md](DONNEES-2.1.65.md).
