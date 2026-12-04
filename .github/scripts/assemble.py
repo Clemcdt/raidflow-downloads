@@ -22,6 +22,7 @@ def assemble(bundle_path,outdir,official_zip=None,previous_asar=None):
  outdir=pathlib.Path(outdir);outdir.mkdir(parents=True,exist_ok=True)
  with zipfile.ZipFile(bundle_path)as bundle:
   config=json.loads(bundle.read('distribution.json'));version=config['version']
+  assert not any(row['filename'].replace('\\','/').split('/')[-1].lower()=='collectionwatcher.exe' for row in config['entries']), 'Retired OCR executable must not be distributed'
   app=reconstruct_asar(bundle,config,previous_asar)if config.get('asar_delta')else bundle.read('payload/resources/app.asar')
   if official_zip:base_data=pathlib.Path(official_zip).read_bytes()
   else:

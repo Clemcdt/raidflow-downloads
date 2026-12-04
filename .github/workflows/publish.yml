@@ -70,6 +70,20 @@ jobs:
               (root/name).write_bytes(app[offset:offset+entry['size']])
           PYTHON
           node .github/scripts/check-game-lifecycle.cjs checks/lifecycle
+      - name: Verify retired OCR component removal
+        run: |
+          python - <<'PYTHON'
+          import json,pathlib,struct
+          version=pathlib.Path('release-version').read_text().strip()
+          app=pathlib.Path(f'publish/app-{version}.asar').read_bytes()
+          base=8+struct.unpack_from('<I',app,4)[0]
+          header=json.loads(app[16:16+struct.unpack_from('<I',app,12)[0]])
+          root=pathlib.Path('checks/retired');root.mkdir(parents=True,exist_ok=True)
+          for name in ['retired-components.js','game-lifecycle.js']:
+              entry=header['files'][name];offset=base+int(entry['offset'])
+              (root/name).write_bytes(app[offset:offset+entry['size']])
+          PYTHON
+          node .github/scripts/check-retired-components.cjs checks/retired
       - name: Keep installer visual checks
         if: always()
         uses: actions/upload-artifact@v4
