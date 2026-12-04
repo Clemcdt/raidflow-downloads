@@ -1,0 +1,39 @@
+# RaidFlow — revue du rapport utilisateur du 4 décembre 2026
+
+Périmètre : source 2.1.63 (`10cf1d40988b0e67ae9e3a5fdcf35a486c1dc625`), correctifs 2.1.64 et comparaison de la distribution. Revue du code, tests hors réseau et vérifications des paquets ; ce document n’est pas une certification indépendante ni une analyse exhaustive des binaires natifs ou de l’antitriche.
+
+| Point du rapport | Constat et suite |
+| --- | --- |
+| Auto-update imposé | Corrigé en 2.1.63 : désactivé par défaut, choix persistant, recherche puis installation manuelles, annulation des préparations automatiques non approuvées. En 2.1.64, lien vers les notes avant installation. |
+| Clé de mise à jour non révocable | Limite réelle du chargeur installé. Ed25519/SHA-256 authentifient le paquet, pas son innocuité. Une compromission peut nécessiter un nouvel installateur de confiance. Pas de promesse de rotation distante du chargeur. |
+| Droits du processus principal | Limite réelle d’Electron : droits du compte Windows, pas une isolation au dossier RaidFlow. Pages isolées/sandboxées, Node désactivé dans les pages, contrôle des émetteurs IPC. Les permissions web sont refusées par défaut en 2.1.64. |
+| Démarrage Windows implicite | Corrigé en 2.1.64 : désactivé par défaut, migration des anciens choix implicites vers désactivé, case explicite mentionnant Windows. Le suivi facultatif conserve PowerShell et la vérification des processus toutes les deux secondes. Désactiver retire le raccourci et désactive la boucle existante. |
+| Script modifiable dans AppData | Réduction du risque : nouveau raccourci contrôle le contenu exact du script par SHA-256 avant exécution et fixe le chemin de l’exécutable autorisé. Ce n’est pas une défense absolue contre un logiciel déjà exécuté avec le même compte. |
+| Capture d’écran implicite | Corrigé en 2.1.64 : choix distinct désactivé par défaut, aucun auxiliaire de capture lancé avant activation ; arrêt à la désactivation. Capture locale du haut de la fenêtre ROB RUN au premier plan, sans écriture des images ni envoi par ce détecteur. Source C# et modèles contrôlés avant compilation/lecture ; le script exécuté vient du paquet. |
+| CollectionWatcher/OCR | Retrait de CollectionWatcher.exe déjà fait en 2.1.61, avec nettoyage limité au dossier de l’installation. Le détecteur de menus restant compare des motifs d’image ; il ne fait pas une transcription OCR. Ne pas confondre absence d’OCR et absence de capture lorsque le joueur l’autorise. |
+| Anciens auxiliaires | GameVisibility.exe et NativeGlass.exe n’ont plus d’appel dans le code courant : exclus du nouvel installateur et ajoutés au nettoyage limité à l’installation. Le module raidflow-windows.node reste nécessaire aux fenêtres/overlays. |
+| Module Windows natif | Toujours présent et sans Authenticode. Les appels visibles gèrent notamment fenêtre au premier plan et effets de fenêtre. La liste des imports ne prouve pas l’absence absolue d’autres comportements ; pas de certification binaire revendiquée. |
+| Discord intégré | Corrigé en 2.1.64 : connexion dans le navigateur système, approbation explicite de l’appareil, preuve temporaire liée au client et consommation unique de l’autorisation. Le mot de passe n’est pas saisi dans une fenêtre RaidFlow. Les tests existants couvrent origine, expiration, preuve et anti-rejeu. |
+| Autorisations OAuth | Le code de connexion demande `identify`. Aucun accès aux messages privés, amis, mots de passe ou inventaire des serveurs via ce scope. Distinct des permissions du bot configuré par le clan, qui peut publier et attribuer les rôles/vocaux autorisés. Les jetons OAuth de connexion sont échangés puis non conservés par ce code ; une session RaidFlow remplace cet accès. |
+| Annuaire sans choix | Corrigé côté serveur et interface : visibilité explicite désactivée par défaut, y compris pour les comptes existants sans choix ; pseudo/avatar/code/lien Discord visibles seulement après activation. Les relations d’amitié et appartenances restent visibles aux participants concernés. |
+| Requêtes sans compte | Sur PC, les opérations de compte/social/synchronisation sont bloquées localement en l’absence du cookie de session ; les boucles clan/raid/push ne démarrent pas de requête sans ce cookie. Le rafraîchissement périodique de synchronisation/social/clan est conditionné à un compte côté interface. Les requêtes publiques demandées (Steam/actualités/mises à jour manuelles) restent possibles sans compte. Cela ne signifie pas « aucun réseau sans Discord ». |
+| Données serveur | Identité et données synchronisées/sociales accessibles techniquement à l’exploitant/hébergement. Pas de chiffrement de bout en bout. Le code examiné ne téléverse pas un inventaire de fichiers Windows, les images du détecteur ou les messages privés Discord. Le serveur reçoit les métadonnées des requêtes. |
+| Conservation et suppression | Pas de purge générale des comptes inactifs ni de bouton d’effacement complet. Déconnexion/désinstallation/révocation Discord ne suppriment pas les sauvegardes. Demande à l’exploitant toujours nécessaire. Expiration logique des sessions/autorisations distincte de l’effacement physique. Limite indiquée dans la politique. |
+| Hébergement/transferts/logs | Sites/Cloudflare et autres prestataires identifiés, sans garantie d’hébergement exclusivement européen. Durées de logs et garanties contractuelles de transfert non prouvables depuis le code : à documenter par l’exploitant auprès des fournisseurs. Une politique réécrite ne remplace pas ces démarches. |
+| Traduction et images externes | Traduction des articles publics par les fournisseurs configurés ; repli direct MyMemory possible sur PC/navigateur, donc IP connue du fournisseur. Avatars et images externes peuvent également exposer l’IP à leurs hôtes. Informations ajoutées à la politique. |
+| Signature Windows/fuses | Pas de certificat Authenticode fourni : les binaires restent non signés. Les fuses Electron n’ont pas été modifiés dans cette correction ; leur durcissement et une migration du chargeur nécessitent une validation dédiée de l’installateur. Les signatures des mises à jour ne sont pas Authenticode. |
+| Autorisation ROB RUN | Aucune approbation officielle obtenue ni compatibilité antitriche garantie. Fenêtres externes et absence d’injection voulue ne suffisent pas à établir l’autorisation. Demander une confirmation à l’éditeur ; les politiques le précisent. |
+
+## Politiques et transparence
+
+Les pages Confidentialité et Conditions générales décrivent les choix réels, la capture locale, les scopes, l’accès technique de l’exploitant, les prestataires/traductions, les limites de conservation/transferts, les signatures et le statut tiers de ROB RUN. Référence : [CNIL — information et transparence](https://www.cnil.fr/fr/conformite-rgpd-information-des-personnes-et-transparence), [Electron — sécurité](https://www.electronjs.org/docs/latest/tutorial/security).
+
+Ces textes améliorent l’information ; ils ne constituent pas une certification RGPD. Les coordonnées de contact, durées des logs et contrats/garanties de transfert doivent faire l’objet d’un suivi opérationnel par le responsable du service.
+
+## Validation
+
+Les tests unitaires sont exécutés avec un garde interdisant le réseau réel : aucun envoi Discord de test. Vérifications de l’authentification/proof, du choix de visibilité, de l’updater et de son rollback, des overlays et du nettoyage limité à l’installation. Vérifications Windows de l’installateur et du suivi via la chaîne de publication ; consulter le résultat de cette chaîne avant de considérer la version publiée.
+
+## Pour les joueurs déjà installés
+
+Installer volontairement la nouvelle version, ou le nouvel installateur. Le choix manuel d’auto-update n’arrête pas rétroactivement les comportements d’une vieille version qui n’a pas encore reçu le correctif. Après migration, capture et suivi Windows sont désactivés et nécessitent une nouvelle activation explicite.

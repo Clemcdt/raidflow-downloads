@@ -1,15 +1,17 @@
 # RaidFlow — Téléchargements
 
-Application non officielle pour ROB RUN.
+Application communautaire indépendante pour ROB RUN.
 
-## Installer RaidFlow
+Retrouve l’installateur Windows et les notes dans [la dernière version](https://github.com/Clemcdt/raidflow-downloads/releases/latest).
 
-Retrouve l’installateur Windows et les notes de version dans [la dernière version](https://github.com/Clemcdt/raidflow-downloads/releases/latest).
+Depuis la version 2.1.63, les mises à jour automatiques sont désactivées par défaut. Dans les paramètres, choisis de les activer ou utilise Rechercher une mise à jour, Installer puis Redémarrer et installer. Aucun compte GitHub ou Discord n’est nécessaire aux mises à jour. Les versions plus anciennes doivent recevoir ce correctif pour bénéficier du choix.
 
-À partir de la version 2.0.42, les mises à jour sont téléchargées automatiquement depuis GitHub sans compte ChatGPT, GitHub ou Discord. Les timers et réglages existants sont conservés.
+Depuis la version 2.1.64, capture locale pour le masquage des menus, démarrage avec ROB RUN et visibilité dans l’annuaire sont également soumis à un choix distinct, désactivé par défaut. La connexion Discord s’ouvre dans le navigateur habituel.
 
-Les versions 2.0.41 et antérieures nécessitent une installation de transition vers 2.0.42 pour changer de canal.
+- [Revue du rapport utilisateur et limites connues](AUDIT-2.1.64.md)
+- [Politique de confidentialité](https://raidflow-mobile.cdt-clem.chatgpt.site/confidentialite.html)
+- [Conditions d’utilisation](https://raidflow-mobile.cdt-clem.chatgpt.site/conditions.html)
 
-Ce dépôt héberge les versions compilées, les métadonnées signées et leur publication. Les sources de développement restent privées. La synchronisation PC/téléphone conserve son service séparé.
+Ce dépôt contient les versions compilées, leurs métadonnées signées et la publication. Les sources de développement restent privées. La synchronisation PC/téléphone utilise son service séparé.
 
-RaidFlow n’est pas affilié à Kefir ou à ROB RUN.
+La signature Ed25519 des mises à jour ne remplace pas une signature Windows Authenticode, actuellement absente. RaidFlow n’est ni affilié ni approuvé par Kefir ou ROB RUN ; aucune compatibilité antitriche ou absence de sanction n’est garantie.
