@@ -1,0 +1,2 @@
+- Ajout du timer Police de 40 minutes dans la fenêtre principale et l’overlay.
+- Ouverture du clan et synchronisation au démarrage plus rapides.
