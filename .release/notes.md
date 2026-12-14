@@ -1,0 +1,2 @@
+- Alerte raid : choix du joueur, du district et du numéro de 1 à 50 dans l’application et les overlays.
+- Affichage du district et du numéro sur l’image Discord et dans la commande /alerte-raid.
