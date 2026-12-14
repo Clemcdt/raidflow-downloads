@@ -1,0 +1,1 @@
+- Ajout du bouton « Ajouter le bot Discord » dans l’en-tête du clan, accessible au chef et aux officiers dès la création du clan.
