@@ -1,3 +1,0 @@
-- Création d’un clan accessible aux comptes Discord connectés sans clan.
-- Nouveau formulaire pour choisir le nom du clan ou rejoindre une équipe existante.
-- Attribution automatique du grade Chef, code du clan et accès au bouton d’ajout du bot Discord.
